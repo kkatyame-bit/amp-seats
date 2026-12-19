@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182945
+skinparam Shadowing false
+skinparam RoundCorner 23
+skinparam rectangleBorderColor #BAC8DF
+skinparam RectangleBorderThickness 1.5
+skinparam ArrowColor #8191AC
+skinparam ArrowFontColor #435877
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 1.6
+skinparam ranksep 44
+skinparam nodesep 42
+skinparam Padding 9
+skinparam RectangleTextAlignment center
+skinparam wrapWidth 250
+hide stereotype
+rectangle "<color:#2352AC><size:14><&browser>  БРАУЗЕР</size></color>\n<size:18><b>Карта мест</b></size>" as UI #E8F0FF
+rectangle "<color:#6442C8><size:14><&code>  FASTAPI</size></color>\n<size:18><b>HTTP-адаптер</b></size>" as Handler #EEEAFE
+rectangle "<color:#6442C8><size:14><&layers>  ЯДРО</size></color>\n<size:18><b>Сценарий buy</b></size>" as Buy #EEEAFE
+rectangle "<color:#AD3366><size:14><&shield>  ДОМЕН</size></color>\n<size:18><b>Правила зала</b></size>" as Rules #FFE6EF
+rectangle "<color:#AD3366><size:14><&puzzle-piece>  ПОРТ</size></color>\n<size:18><b>BoxOffice</b></size>" as Port #FFE6EF
+rectangle "<color:#0A756C><size:14><&folder>  АДАПТЕР</size></color>\n<size:18><b>SQLiteOffice</b></size>" as Sql #DEF6F2
+rectangle "<color:#955800><size:14><&hard-drive>  SQLITE</size></color>\n<size:18><b>Билеты</b></size>" as DB #FFF1CF
+UI <-right-> Handler : POST
+Handler <--> Buy : Вызов
+Buy <-left-> Rules : Цена
+Buy <--> Port : Контракт
+Port <-right-> Sql : Реализация
+Sql <--> DB : SQL
+@enduml

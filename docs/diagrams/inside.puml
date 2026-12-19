@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182945
+skinparam Shadowing false
+skinparam RoundCorner 23
+skinparam rectangleBorderColor #BAC8DF
+skinparam RectangleBorderThickness 1.5
+skinparam ArrowColor #8191AC
+skinparam ArrowFontColor #435877
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 1.6
+skinparam ranksep 44
+skinparam nodesep 42
+skinparam Padding 9
+skinparam RectangleTextAlignment center
+skinparam wrapWidth 250
+hide stereotype
+rectangle "<color:#2352AC><size:14><&browser>  БРАУЗЕР</size></color>\n<size:18><b>Карта мест</b></size>" as UI #E8F0FF
+rectangle "<color:#6442C8><size:14><&code>  FASTAPI</size></color>\n<size:18><b>Контроллер</b></size>" as Handler #EEEAFE
+rectangle "<color:#6442C8><size:14><&layers>  SERVICE</size></color>\n<size:18><b>Покупка</b></size>" as Service #EEEAFE
+rectangle "<color:#AD3366><size:14><&shield>  ДОМЕН</size></color>\n<size:18><b>Правила зала</b></size>" as Rules #FFE6EF
+rectangle "<color:#6442C8><size:14><&folder>  ДАННЫЕ</size></color>\n<size:18><b>Репозиторий</b></size>" as Repo #EEEAFE
+rectangle "<color:#955800><size:14><&hard-drive>  SQLITE</size></color>\n<size:18><b>Билеты</b></size>" as DB #FFF1CF
+UI <-right-> Handler : POST
+Handler <--> Service : Choice
+Service <-right-> Rules : Тариф
+Service <--> Repo : Цена и запись
+Repo <-right-> DB : SQL
+@enduml
