@@ -11,9 +11,9 @@ def show(db, show_id):
     return db.execute("SELECT price FROM shows WHERE id=?", (show_id,)).fetchone()
 
 
-def insert(db, show_id, seat, amount):
-    cursor = db.execute("INSERT INTO tickets(show_id,seat,amount) VALUES (?,?,?)",
-                        (show_id, seat, amount))
+def insert(db, show_id, seat, amount, fare):
+    cursor = db.execute("INSERT INTO tickets(show_id,seat,amount,fare) VALUES (?,?,?,?)",
+                        (show_id, seat, amount, fare))
     return cursor.lastrowid
 
 

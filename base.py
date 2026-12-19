@@ -37,6 +37,10 @@ def init():
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA foreign_keys=ON")
         db.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
+        # Учебные базы первой версии сохраняют все билеты и их стоимость.
+        if "fare" not in {row[1] for row in db.execute("PRAGMA table_info(tickets)")}:
+            db.execute("ALTER TABLE tickets ADD COLUMN fare TEXT NOT NULL DEFAULT 'regular' "
+                       "CHECK(fare IN ('regular','student'))")
 
 
 @app.middleware("http")
@@ -64,6 +68,20 @@ async def invalid(request: Request, exc: RequestValidationError):
 async def unavailable(request: Request, exc: sqlite3.OperationalError):
     return JSONResponse({"detail": "База временно недоступна"}, 503,
                         headers={"Retry-After": "2"})
+
+
+@app.get("/api/insights")
+def insights():
+    """Только чтение. В аудит не включаются секреты, заголовки и тела запросов."""
+    from lab import AUDIT
+    with tx() as db:
+        return rows(db, AUDIT)
+
+
+@app.get("/api/lab")
+def lab():
+    from lab import experiment
+    return experiment()
 
 
 @app.get("/api/health")

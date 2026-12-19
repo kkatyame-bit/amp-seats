@@ -1,0 +1,49 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #20304A
+skinparam ArrowColor #58679B
+skinparam ArrowFontColor #35456B
+skinparam componentBackgroundColor #EDEEFF
+skinparam componentBorderColor #7064DA
+skinparam packageBackgroundColor #F9FAFE
+skinparam packageBorderColor #A5ADD1
+skinparam databaseBackgroundColor #FFF0CE
+skinparam databaseBorderColor #BC8942
+skinparam participantBackgroundColor #EFEDFF
+skinparam participantBorderColor #7064DA
+skinparam SequenceLifeLineBorderColor #B3B7CE
+skinparam sequenceGroupBorderColor #9EABCA
+skinparam sequenceGroupBackgroundColor #F0F2FC
+participant "Браузер" as U
+participant "Controller" as C
+participant "Покупка" as S
+participant "Домен" as D
+database "SQLite" as B
+U -> C : POST /api/tickets
+alt неверный тип seat
+ C --> U : 422 · до покупки
+else модель принята
+ C -> S : issue(1, seat, student)
+ S -> B : BEGIN IMMEDIATE · цена концерта
+ S -> D : ticket_price(1900, Seat, student)
+ alt место 16 · второй ряд
+ D --> S : RuleViolation
+ S -> B : ROLLBACK
+ C --> U : 422 · льгота с третьего ряда
+ else место 17 · третий ряд
+ D --> S : 1520 ₽
+ S -> B : INSERT tickets
+ alt уже занято
+ B --> S : UNIQUE · ROLLBACK
+ C --> U : 409 · обновить зал
+ else свободно
+ B --> S : номер · COMMIT
+ C --> U : 201 · билет
+ end
+ end
+end
+@enduml

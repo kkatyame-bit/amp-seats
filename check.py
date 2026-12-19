@@ -28,7 +28,42 @@ def verify(c, db):
     assert len(c.get("/api/tickets").json()) == 1
     assert c.delete("/api/tickets/1").status_code == 200
     assert c.post("/api/tickets", json=choice).status_code == 201
+    for endpoint in ("/api/tickets", "/api/hex/tickets"):
+        assert c.post(endpoint, json=choice | {"seat": 0}).status_code == 422
+        invalid = c.post(endpoint, json=choice | {"seat": 16, "fare": "student"})
+        assert invalid.status_code == 422 and "третьего" in invalid.json()["detail"]
+        assert c.post(endpoint, json=choice).status_code == 409
+        r = c.post(endpoint, json=choice | {"seat": 17, "fare": "student"})
+        assert r.status_code == 201 and r.json()["amount"] == 1520
+        assert c.delete("/api/tickets/" + str(r.json()["id"])).status_code == 200
+    history = c.get("/api/insights").json()
+    assert history and "value" in history[0]
+    assert len(c.get("/api/lab").json()) == 10
+    assert c.get("/api/insights").json() == history
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
+
+
+def verify_boundaries(client):
+    """Три отрицательных примера после основного сценария на временной базе."""
+    import json
+    here = Path(__file__).parent
+    probes = json.loads((here / "guide.json").read_text(encoding="utf-8"))["study"]["probes"]
+    before = client.get("/api/insights").json()
+    snapshots = []
+    for case in probes:
+        reply = client.post(case["route"], json=case["request"])
+        assert reply.status_code == case["status"], (case, reply.text)
+        assert case["expected"] in reply.text, reply.text
+        assert reply.headers["X-Request-ID"]
+        assert reply.headers["Cache-Control"] == "no-store"
+        assert client.get("/api/insights").json() == before
+        snapshots.append({"body": reply.json(), "contentType": reply.headers["content-type"]})
+    path = here / "examples.json"
+    if "--record-examples" in sys.argv:
+        path.write_bytes((json.dumps(snapshots, ensure_ascii=False, indent=2) + "\n").encode())
+    else:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        assert saved == snapshots, "Проверьте изменения контракта перед обновлением примеров"
 
 
 def check():
@@ -53,6 +88,7 @@ def check():
                 db = sqlite3.connect(database)
                 try:
                     verify(c, db)
+                    verify_boundaries(c)
                 finally:
                     db.close()
         finally:
@@ -62,4 +98,15 @@ def check():
 
 
 if __name__ == "__main__":
+    from use_case import buy
+
+    class TestOffice:
+        def base_price(self, show_id):
+            return 1900
+
+        def reserve(self, show_id, seat, amount, fare):
+            assert (show_id, seat, amount, fare) == (1, 17, 1520, "student")
+            return 77
+
+    assert buy(TestOffice(), 1, 17, "student")["id"] == 77
     check()

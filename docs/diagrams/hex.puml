@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #20304A
+skinparam ArrowColor #58679B
+skinparam ArrowFontColor #35456B
+skinparam componentBackgroundColor #EDEEFF
+skinparam componentBorderColor #7064DA
+skinparam packageBackgroundColor #F9FAFE
+skinparam packageBorderColor #A5ADD1
+skinparam databaseBackgroundColor #FFF0CE
+skinparam databaseBorderColor #BC8942
+skinparam participantBackgroundColor #EFEDFF
+skinparam participantBorderColor #7064DA
+skinparam SequenceLifeLineBorderColor #B3B7CE
+skinparam sequenceGroupBorderColor #9EABCA
+skinparam sequenceGroupBackgroundColor #F0F2FC
+[Контроллер\npurchase_hex] as HTTP
+[Тест\nбез сети] as Test
+package "Прикладное ядро" {
+ [Сценарий buy] as Buy
+ [Seat · ticket_price] as Dom #E8F7EA
+ interface "Порт BoxOffice" as Port
+}
+[SQLiteOffice] as Sql
+[TestOffice] as Memory
+database "Билеты" as DB
+HTTP --> Buy : ввод и адаптер
+Test --> Buy
+Buy --> Dom : правило
+Buy --> Port : цена и резерв
+Sql ..|> Port : реализует
+Memory ..|> Port : реализует
+Sql --> DB : через repository
+@enduml

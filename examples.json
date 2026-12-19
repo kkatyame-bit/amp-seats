@@ -1,0 +1,21 @@
+[
+  {
+    "body": {
+      "detail": "Проверьте поле body.seat",
+      "reason": "int_type"
+    },
+    "contentType": "application/json"
+  },
+  {
+    "body": {
+      "detail": "Студенческий тариф действует с третьего ряда"
+    },
+    "contentType": "application/json"
+  },
+  {
+    "body": {
+      "detail": "Место уже заняли. Выберите другое."
+    },
+    "contentType": "application/json"
+  }
+]
